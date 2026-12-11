@@ -2,13 +2,13 @@
 
 FarmHome 农家禽监控 Android 客户端。当前发布模块为 `webapp`，支持手机摄像头、IP/MJPEG、PC ROS、本地 CPU YOLO、远程 NPU/GPU 推理节点、告警截图以及 Go/Hugo 服务同步。
 
-- 当前版本：`2.0.12`
-- `versionCode`：`52`
+- 当前版本：`1.0.0`
+- `versionCode`：`1`
 - 应用包名：`com.farmhome.app`
 - 最低系统：Android 7.0（API 24）
 - 目标系统：Android 15（API 35）
 - 主模块：`webapp`
-- 已打包 APK：[`release/FarmHome-2.0.12-debug.apk`](release/FarmHome-2.0.12-debug.apk)
+- 已打包 APK：[`release/FarmHome-1.0.0-debug.apk`](release/FarmHome-1.0.0-debug.apk)
 
 > `release` 中的 APK 使用 Android Debug 签名，可直接侧载安装，但不适合直接上架应用商店。正式发布请使用自己的 release keystore 重新签名。
 
@@ -28,7 +28,7 @@ FarmHome 农家禽监控 Android 客户端。当前发布模块为 `webapp`，�
 使用 ADB 安装：
 
 ```sh
-adb install -r release/FarmHome-2.0.12-debug.apk
+adb install -r release/FarmHome-1.0.0-debug.apk
 ```
 
 也可以在手机文件管理器中打开 APK。若系统阻止安装，请允许当前文件管理器“安装未知应用”。
@@ -148,18 +148,18 @@ webapp/build/outputs/apk/debug/webapp-debug.apk
 发布目录中的命名产物：
 
 ```text
-release/FarmHome-2.0.12-debug.apk
-release/FarmHome-2.0.12-debug.apk.sha256
+release/FarmHome-1.0.0-debug.apk
+release/FarmHome-1.0.0-debug.apk.sha256
 ```
 
 如需更新 `release`：
 
 ```sh
-mkdir -p dist
+mkdir -p release
 cp webapp/build/outputs/apk/debug/webapp-debug.apk \
-   release/FarmHome-2.0.12-debug.apk
-sha256sum release/FarmHome-2.0.12-debug.apk > \
-   release/FarmHome-2.0.12-debug.apk.sha256
+   release/FarmHome-1.0.0-debug.apk
+sha256sum release/FarmHome-1.0.0-debug.apk > \
+   release/FarmHome-1.0.0-debug.apk.sha256
 ```
 
 ## Go 与 Hugo 地址配置
@@ -262,13 +262,13 @@ FARM_HOME_ONLINE=1 ./build-android.sh \
 
 ```sh
 "$ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose \
-  release/FarmHome-2.0.12-debug.apk
+  release/FarmHome-1.0.0-debug.apk
 ```
 
 检查 APK 哈希：
 
 ```sh
-sha256sum -c release/FarmHome-2.0.12-debug.apk.sha256
+sha256sum -c release/FarmHome-1.0.0-debug.apk.sha256
 ```
 
 ## 常见问题

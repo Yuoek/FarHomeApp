@@ -1,23 +1,23 @@
-# FarmHome Android v2.0.12
+# FarmHome Android v1.0.0
 
-该目录保存可直接侧载安装的 APK 与校验文件。仓库中的源代码对应此版本，标签为 `v2.0.12`。
+该目录保存可直接侧载安装的 APK 与校验文件。仓库中的源代码对应此版本，标签为 `v1.0.0`。
 
 ## 文件
 
-- `FarmHome-2.0.12-debug.apk`：Android Debug 签名 APK。
-- `FarmHome-2.0.12-debug.apk.sha256`：SHA-256 校验文件。
-- `FarmHome-2.0.12-debug.apk.verify.txt`：`apksigner` 签名验证输出。
+- `FarmHome-1.0.0-debug.apk`：Android Debug 签名 APK。
+- `FarmHome-1.0.0-debug.apk.sha256`：SHA-256 校验文件。
+- `FarmHome-1.0.0-debug.apk.verify.txt`：`apksigner` 签名验证输出。
 
 ## 安装
 
 ```sh
-adb install -r release/FarmHome-2.0.12-debug.apk
+adb install -r release/FarmHome-1.0.0-debug.apk
 ```
 
 ## 校验
 
 ```sh
-sha256sum -c release/FarmHome-2.0.12-debug.apk.sha256
+sha256sum -c release/FarmHome-1.0.0-debug.apk.sha256
 ```
 
 ## 代码与许可证
