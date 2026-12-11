@@ -2,6 +2,11 @@
 
 该目录保存可直接侧载安装的 APK 与校验文件。仓库中的源代码对应此版本，标签为 `v1.0.0`。
 
+## 默认服务地址
+
+- Hugo：`https://yuoek.icu/`
+- Go：`https://farmhome.yuoek.icu`
+
 ## 文件
 
 - `FarmHome-1.0.0-debug.apk`：Android Debug 签名 APK。

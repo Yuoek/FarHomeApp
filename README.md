@@ -12,6 +12,13 @@ FarmHome 农家禽监控 Android 客户端。当前发布模块为 `webapp`，�
 
 > `release` 中的 APK 使用 Android Debug 签名，可直接侧载安装，但不适合直接上架应用商店。正式发布请使用自己的 release keystore 重新签名。
 
+## 正式服务地址
+
+- Hugo 博客：`https://yuoek.icu/`
+- FarmHome Go 服务：`https://farmhome.yuoek.icu`
+
+APK 已内置上述生产地址。运行时仍可在 App 设置中覆盖为局域网地址，用于本地调试。
+
 ## 上游仓库与代码来源
 
 本项目的 Android 端使用了 [lp6m/yolov5s_android](https://github.com/lp6m/yolov5s_android) 的代码与模型，并在 FarmHome 场景中进行了修改和扩展：
@@ -36,8 +43,8 @@ adb install -r release/FarmHome-1.0.0-debug.apk
 首次启动后可以：
 
 1. 选择“离线进入本机巡检”，不连接服务器直接使用手机摄像头。
-2. 在“服务器设置”中填写 Go 服务地址，例如 `http://192.168.1.101:8091`。
-3. 在“Hugo API 设置”中填写博客地址，例如 `https://yuoek.icu`。
+2. App 默认使用 Go 服务 `https://farmhome.yuoek.icu`，可直接登录或注册。
+3. App 默认使用 Hugo API `https://yuoek.icu`，无需手工填写。
 4. 使用 Go 服务注册或登录账号，以启用在线设备、跨网段代理和账号同步。
 
 服务器地址是 Go 服务根地址，不是摄像头地址。登录页也可以直接添加同网段 IP 摄像头或 PC ROS 视频桥。
@@ -166,40 +173,50 @@ sha256sum release/FarmHome-1.0.0-debug.apk > \
 
 ### Go 服务
 
-Go 服务默认监听 `8091`，在 App 中填写服务器根地址：
+App 默认 Go 服务地址：
 
 ```text
-http://192.168.1.101:8091
+https://farmhome.yuoek.icu
 ```
 
-不要把 IP 摄像头的 `4444` 端口或推理节点的 `8090` 端口填写为 Go 服务地址。服务器地址保存在本机偏好中，修改后不需要重新编译 APK。
+Go 服务本身仍监听 `8091`，由 HTTPS 反向代理提供公网域名。服务器地址保存在本机偏好中，可改为 `http://192.168.1.101:8091` 进行局域网调试。不要把 IP 摄像头的 `4444` 端口或推理节点的 `8090` 端口填写为 Go 服务地址。
+
+构建时可通过 Gradle 属性覆盖 Go 地址：
+
+```sh
+FARM_HOME_ONLINE=1 ./build-android.sh \
+  -PfarmHomeApiBaseUrl=https://farmhome.yuoek.icu \
+  :webapp:assembleDebug
+```
 
 ### Hugo 服务
 
 App 的版本和动态接口来自 Hugo：
 
 ```text
-https://你的域名/api/farmhome/version/
-https://你的域名/api/farmhome/news/
+https://yuoek.icu/api/farmhome/version/
+https://yuoek.icu/api/farmhome/news/
 ```
 
 默认构建地址为：
 
 ```text
-http://127.0.0.1:1313
+https://yuoek.icu
 ```
 
 可以在构建时覆盖：
 
 ```sh
 FARM_HOME_ONLINE=1 ./build-android.sh \
-  -PfarmHomeHugoBaseUrl=https://yuoek.icu \
+  -PfarmHomeHugoBaseUrl=https://yuoek.icu/ \
   :webapp:assembleDebug
 ```
 
 也可以安装后在 App 的“Hugo API 设置”中修改。
 
 ### 真机连接本机 Hugo
+
+本地调试时，APK 仍默认使用生产域名；可先把 App 的“Hugo API 设置”改为 `http://127.0.0.1:1313`，或使用 Gradle 属性覆盖构建默认值。
 
 Hugo 运行在开发电脑时，可以通过 ADB 反向端口将手机的 `127.0.0.1:1313` 转发到电脑：
 
@@ -213,7 +230,7 @@ Hugo 需要在电脑上监听可被反向映射的端口：
 hugo server --bind 0.0.0.0
 ```
 
-Go 服务同样可以临时反向映射：
+Go 服务同样可以临时反向映射；App 的“服务器设置”需要对应改为 `http://127.0.0.1:8091`，或构建时使用 `-PfarmHomeApiBaseUrl=http://127.0.0.1:8091`。
 
 ```sh
 adb reverse tcp:8091 tcp:8091

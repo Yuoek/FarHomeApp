@@ -72,9 +72,9 @@ class AppUpdateTest {
     }
 
     @Test
-    fun usesLocalHugoVersionEndpointUntilDomainDeployment() {
+    fun usesProductionHugoVersionEndpoint() {
         assertEquals(
-            "http://127.0.0.1:1313/api/farmhome/version/",
+            "https://yuoek.icu/api/farmhome/version/",
             AppUpdateClient.DEFAULT_ENDPOINT,
         )
     }

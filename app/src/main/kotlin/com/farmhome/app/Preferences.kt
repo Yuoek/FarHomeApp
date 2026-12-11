@@ -11,7 +11,7 @@ class Preferences(context: Context) {
         context.getSharedPreferences("farm_home", Context.MODE_PRIVATE)
 
     var baseUrl: String
-        get() = values.getString("base_url", "").orEmpty()
+        get() = values.getString("base_url", BuildConfig.FARMHOME_API_BASE_URL).orEmpty().trim().trimEnd('/')
         set(value) = values.edit().putString("base_url", value).apply()
 
     var hugoApiBaseUrl: String

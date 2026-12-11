@@ -52,9 +52,9 @@ class AppNewsTest {
     }
 
     @Test
-    fun usesLocalHugoNewsEndpoint() {
+    fun usesProductionHugoNewsEndpoint() {
         assertEquals(
-            "http://127.0.0.1:1313/api/farmhome/news/",
+            "https://yuoek.icu/api/farmhome/news/",
             AppNewsClient.DEFAULT_ENDPOINT,
         )
     }

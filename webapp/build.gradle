@@ -5,7 +5,11 @@ plugins {
 apply plugin: "org.jetbrains.kotlin.android"
 
 def hugoApiBaseUrl = (
-    findProperty("farmHomeHugoBaseUrl") ?: "http://127.0.0.1:1313/"
+    findProperty("farmHomeHugoBaseUrl") ?: "https://yuoek.icu/"
+).toString().trim().replaceAll('/+$', '')
+
+def farmHomeApiBaseUrl = (
+    findProperty("farmHomeApiBaseUrl") ?: "https://farmhome.yuoek.icu"
 ).toString().trim().replaceAll('/+$', '')
 
 android {
@@ -19,6 +23,7 @@ android {
         versionCode 1
         versionName "1.0.0"
         buildConfigField "String", "HUGO_API_BASE_URL", "\"${hugoApiBaseUrl}\""
+        buildConfigField "String", "FARMHOME_API_BASE_URL", "\"${farmHomeApiBaseUrl}\""
         buildConfigField "String", "UPDATE_ENDPOINT", "\"${hugoApiBaseUrl}/api/farmhome/version/\""
         buildConfigField "String", "NEWS_ENDPOINT", "\"${hugoApiBaseUrl}/api/farmhome/news/\""
     }

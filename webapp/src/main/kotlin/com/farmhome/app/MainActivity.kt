@@ -2067,7 +2067,7 @@ class MainActivity : Activity() {
             p,
             "Go 服务地址",
             "http://192.168.1.101:8091",
-            value = preferences.baseUrl.ifBlank { "http://127.0.0.1:8091" },
+            value = preferences.baseUrl.ifBlank { BuildConfig.FARMHOME_API_BASE_URL },
         )
         endpoint.second.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         body.addView(endpoint.first.matchWidth())
