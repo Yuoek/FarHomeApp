@@ -71,6 +71,10 @@ class Preferences(context: Context) {
         get() = values.getString("app_news_seen_key", "").orEmpty()
         set(value) = values.edit().putString("app_news_seen_key", value).apply()
 
+    var appVersionSeenKey: String
+        get() = values.getString("app_version_seen_key", "").orEmpty()
+        set(value) = values.edit().putString("app_version_seen_key", value).apply()
+
     var onDeviceConfidence: Float
         get() = values.getFloat("on_device_confidence", 0.40f).coerceIn(0.10f, 0.95f)
         set(value) = values.edit().putFloat(

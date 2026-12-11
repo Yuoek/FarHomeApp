@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title description">
+  <title id="title">FarmHome 1.0 capability coverage</title>
+  <desc id="description">A line chart showing capability counts listed in the README: video inputs 4, inference paths 2, service integrations 2, and alert loop 3.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="0.58" stop-color="#f9f3e5"/>
+      <stop offset="1" stop-color="#eef6e7"/>
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6eae76" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#6eae76" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9a93f"/>
+      <stop offset=".48" stop-color="#62a977"/>
+      <stop offset="1" stop-color="#3f8c93"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#6c5b42" flood-opacity=".12"/>
+    </filter>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#8c806c" stroke-opacity=".06" stroke-width="1"/>
+    </pattern>
+    <style>
+      .eyebrow { font: 700 13px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: 2.4px; fill: #7c6c52; }
+      .title { font: 700 30px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #443a2f; }
+      .subtitle { font: 400 14px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #837663; }
+      .tick { font: 500 12px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #998b75; }
+      .label { font: 600 14px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5f5546; }
+      .value { font: 700 13px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #ffffff; }
+      .note { font: 400 12px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #91836f; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="358" rx="28" fill="url(#background)" stroke="#e5dac4" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="358" rx="28" fill="url(#grid)"/>
+  <circle cx="1102" cy="66" r="42" fill="#f4ca62" fill-opacity=".42"/>
+  <circle cx="1138" cy="31" r="13" fill="#83c7bc" fill-opacity=".35"/>
+  <path d="M1018 88 C1048 38 1101 35 1142 69 C1105 73 1074 86 1044 112 Z" fill="#8bc67f" fill-opacity=".17"/>
+
+  <text x="52" y="50" class="eyebrow">FARMHOME · RELEASE 1.0</text>
+  <text x="52" y="90" class="title">能力覆盖面</text>
+  <text x="52" y="116" class="subtitle">从多路画面接入，到检测、服务协同与告警闭环</text>
+
+  <g filter="url(#shadow)">
+    <rect x="52" y="139" width="1096" height="159" rx="18" fill="#fffdf8" fill-opacity=".8"/>
+  </g>
+
+  <g aria-hidden="true">
+    <line x1="129" y1="163" x2="1101" y2="163" stroke="#e8dfce" stroke-width="1"/>
+    <line x1="129" y1="195" x2="1101" y2="195" stroke="#e8dfce" stroke-width="1"/>
+    <line x1="129" y1="227" x2="1101" y2="227" stroke="#e8dfce" stroke-width="1"/>
+    <line x1="129" y1="259" x2="1101" y2="259" stroke="#d6cab5" stroke-width="1.5"/>
+    <text x="105" y="167" text-anchor="end" class="tick">4</text>
+    <text x="105" y="199" text-anchor="end" class="tick">3</text>
+    <text x="105" y="231" text-anchor="end" class="tick">2</text>
+    <text x="105" y="263" text-anchor="end" class="tick">1</text>
+  </g>
+
+  <path d="M198 163 L508 227 L818 227 L1027 195 L1027 259 L818 259 L508 259 L198 259 Z" fill="url(#area)"/>
+  <path d="M198 163 L508 227 L818 227 L1027 195" fill="none" stroke="url(#line)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g>
+    <circle cx="198" cy="163" r="19" fill="#d9a93f" stroke="#fffdf8" stroke-width="5"/>
+    <text x="198" y="168" text-anchor="middle" class="value">4</text>
+    <circle cx="508" cy="227" r="19" fill="#62a977" stroke="#fffdf8" stroke-width="5"/>
+    <text x="508" y="232" text-anchor="middle" class="value">2</text>
+    <circle cx="818" cy="227" r="19" fill="#4d9991" stroke="#fffdf8" stroke-width="5"/>
+    <text x="818" y="232" text-anchor="middle" class="value">2</text>
+    <circle cx="1027" cy="195" r="19" fill="#3f8c93" stroke="#fffdf8" stroke-width="5"/>
+    <text x="1027" y="200" text-anchor="middle" class="value">3</text>
+  </g>
+
+  <g>
+    <text x="198" y="284" text-anchor="middle" class="label">视频接入</text>
+    <text x="508" y="284" text-anchor="middle" class="label">推理路径</text>
+    <text x="818" y="284" text-anchor="middle" class="label">服务协同</text>
+    <text x="1027" y="284" text-anchor="middle" class="label">告警闭环</text>
+  </g>
+
+  <path d="M52 321 H1148" stroke="#d9cdb7" stroke-width="1"/>
+  <text x="52" y="340" class="note">统计口径：按 README 已列出的能力项计数，用于展示功能覆盖，不代表性能基准。</text>
+  <g transform="translate(1112 318)">
+    <circle cx="0" cy="5" r="4" fill="#8bc67f"/>
+    <circle cx="14" cy="5" r="4" fill="#f4ca62"/>
+    <circle cx="28" cy="5" r="4" fill="#83c7bc"/>
+  </g>
+</svg>

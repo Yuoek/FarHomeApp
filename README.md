@@ -1,6 +1,42 @@
-# FarmHome Android
+<p align="center">
+  <img src="app/src/main/res/drawable-nodpi/farm_guardian_mark.png" width="144" alt="FarmHome 巴哥守望员 Logo">
+</p>
 
-FarmHome 农家禽监控 Android 客户端。当前发布模块为 `webapp`，支持手机摄像头、IP/MJPEG、PC ROS、本地 CPU YOLO、远程 NPU/GPU 推理节点、告警截图以及 Go/Hugo 服务同步。
+<h1 align="center">FarmHome Android</h1>
+
+<p align="center">
+  <strong>让每一路田园画面，都有可落地的智能守护。</strong><br>
+  多源视频接入 · 端侧与远程推理 · 告警截图 · Go/Hugo 服务同步
+</p>
+
+<p align="center">
+  <a href="release/FarmHome-1.0.0-debug.apk"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-4F8A5B?style=flat-square"></a>
+  <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white">
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-JVM%2017-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
+  <img alt="LiteRT" src="https://img.shields.io/badge/LiteRT-YOLOv5s%20INT8-FF6F00?style=flat-square">
+  <img alt="Video sources" src="https://img.shields.io/badge/video-Camera2%20%7C%20MJPEG%20%7C%20ROS-2F81F7?style=flat-square">
+  <img alt="Upstream license" src="https://img.shields.io/badge/upstream%20license-GPL--3.0-7A5C58?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="#快速安装">快速安装</a>
+  ·
+  <a href="#功能概览">功能概览</a>
+  ·
+  <a href="#构建-apk">构建 APK</a>
+  ·
+  <a href="#常见问题">常见问题</a>
+  ·
+  <a href="#第三方与许可证">许可证</a>
+</p>
+
+FarmHome 洛洛家 Android 客户端。当前发布模块为 `webapp`，支持手机摄像头、IP/MJPEG、PC ROS、本地 CPU YOLO、远程 NPU/GPU 推理节点、告警截图以及 Go/Hugo 服务同步。
+
+> 应用采用原生 Kotlin UI，可从手机摄像头、局域网 MJPEG 摄像头或 PC ROS 视频桥获取画面，并在端侧 CPU 或远程 NPU/GPU 节点完成目标检测。没有服务器时仍可离线启动手机巡检。
+
+| 🎥 多源视频 | 🧠 灵活推理 | 🚨 告警闭环 |
+| --- | --- | --- |
+| Camera2、IP/MJPEG、PC ROS，支持直连与 Go 跨网段中转 | 本地 YOLOv5s INT8 TFLite/LiteRT，或远程 CPU/NPU/GPU 推理节点 | 连续帧去抖、本机告警和带检测框的告警截图 |
 
 - 当前版本：`1.0.0`
 - `versionCode`：`1`
@@ -72,7 +108,7 @@ adb install -r release/FarmHome-1.0.0-debug.apk
 ### 服务同步
 
 - Go 服务：账号注册/登录、设备管理、跨网段视频与推理代理、告警和登录设备。
-- Hugo 服务：版本信息、农棚动态和自定义 API 地址。
+- Hugo 服务：版本信息、洛洛屋动态和自定义 API 地址。
 - 登录会话保存在 Android 应用的 Cookie 存储中；退出登录会清除当前服务的会话。
 - 离线模式不要求 Go 服务或账号，但无法使用 Go 中保存的跨网段设备。
 
@@ -327,7 +363,7 @@ FARM_HOME_ONLINE=1 ./build-android.sh :webapp:assembleDebug
 - 扫描只覆盖当前私有 IPv4 网段，最多 254 个地址。
 - 跨网段节点需要在 Go 服务中登记。
 
-### 版本或农棚动态不更新
+### 版本或洛洛屋动态不更新
 
 - 检查 `HUGO_API_BASE_URL` 是否可从手机访问。
 - 真机调试使用 `adb reverse tcp:1313 tcp:1313`。
@@ -362,3 +398,13 @@ FARM_HOME_ONLINE=1 ./build-android.sh :webapp:assembleRelease
 - 对外分发 APK 时，应提供本仓库对应源代码和许可证，并完成相应的 GPL 合规审查。
 
 本仓库是新初始化的独立 Android Git 仓库，不依赖同一工作区中的 Go 或 Hugo 源码。摄像头记录、登录会话、构建缓存和测试截图不会提交到 Git。
+
+---
+
+<div align="center">
+  <img src="artwork/readme-capability-chart.svg" width="100%" alt="FarmHome 1.0 能力覆盖面折线图：视频接入 4、推理路径 2、服务协同 2、告警闭环 3">
+</div>
+
+<p align="center">
+  <sub>FarmHomeApp 1.0 · 按 README 已列出的能力项统计 · 让守护发生在画面出现的那一刻</sub>
+</p>

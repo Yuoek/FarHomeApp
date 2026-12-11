@@ -130,6 +130,8 @@ class MainActivity : Activity() {
     private var sensorPanel: SensorResourceView? = null
     private var streamStatusText = "等待摄像头信号"
     private var pendingQrFill: ((String) -> Unit)? = null
+    private var apiContentChecking = false
+    private var apiContentDialog: Dialog? = null
 
     private enum class Screen { ENTRY, LOGIN, REGISTER, HOME, MONITOR, DEVICES }
 
@@ -173,6 +175,14 @@ class MainActivity : Activity() {
         }
     }
 
+    private val apiContentTick = object : Runnable {
+        override fun run() {
+            if (isFinishing || isDestroyed) return
+            checkApiContent()
+            main.postDelayed(this, API_CONTENT_INTERVAL_MS)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         preferences = (application as FarmApplication).preferences
@@ -210,8 +220,8 @@ class MainActivity : Activity() {
             api.hasSession() -> verifySavedSession()
             else -> showEntry()
         }
-        loadNews()
-        checkUpdate()
+        checkApiContent()
+        main.postDelayed(apiContentTick, API_CONTENT_INTERVAL_MS)
         if (BuildConfig.DEBUG && intent?.getBooleanExtra(DEBUG_OPEN_SETTINGS, false) == true) {
             main.postDelayed({ showSettingsMenu() }, 450L)
         } else if (BuildConfig.DEBUG && intent?.getBooleanExtra(DEBUG_OPEN_VERSION, false) == true) {
@@ -341,7 +351,7 @@ class MainActivity : Activity() {
                 strokeColor = p.glassHighlight,
             )
             addView(text("ENTER", 20f, p.text, true, Gravity.CENTER).matchWidth())
-            addView(text(if (english) "Enter the farm" else "进入农棚", 10f, p.muted, true, Gravity.CENTER).matchWidth().margins(top = 4))
+            addView(text(if (english) "Enter the farm" else "进入洛洛屋", 10f, p.muted, true, Gravity.CENTER).matchWidth().margins(top = 4))
             isClickable = true
             isFocusable = true
             setOnClickListener { showLogin(false) }
@@ -377,7 +387,7 @@ class MainActivity : Activity() {
         val body = WebUi.content(this, 20, 18)
         body.addView(
             text(
-                if (register) (if (english) "Create an account" else "创建本棚账号") else (if (english) "Account verification" else "账号验证"),
+                if (register) (if (english) "Create an account" else "创建洛洛屋账号") else (if (english) "Account verification" else "账号验证"),
                 12f,
                 p.primary,
                 true,
@@ -526,7 +536,7 @@ class MainActivity : Activity() {
         val body = WebUi.content(this, 10, 18)
         val alertState = text("巡检正常", 11f, p.primary, true)
         val alertTitle = text("暂未发现闯入", 19f, p.text, true)
-        val alertTime = text("系统正在持续检测农棚区域", 12f, p.muted)
+        val alertTime = text("系统正在持续检测洛洛屋区域", 12f, p.muted)
         dashboardAlertState = alertState
         dashboardAlertTitle = alertTitle
         dashboardAlertTime = alertTime
@@ -563,7 +573,7 @@ class MainActivity : Activity() {
         visual.addView(
             vertical().apply {
                 addView(text("巴哥守望员", 10f, p.primary, true))
-                addView(text("每一座农棚，都有人帮你看守。", 14f, p.text, true).margins(top = 5))
+                addView(text("每一座洛洛屋，都有人帮你看守。", 14f, p.text, true).margins(top = 5))
             },
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
                 setMargins(dp(22), 0, dp(22), dp(18))
@@ -681,7 +691,7 @@ class MainActivity : Activity() {
         val body = WebUi.content(this, 8, 16)
         val pageTitle = text(latestNews?.subtitle?.ifBlank { null } ?: "看清每一个异常瞬间。", 28f, p.text, true)
         val pageSubtitle = text(latestNews?.subnews?.ifBlank { null } ?: "不是我想要的。", 12f, p.muted)
-        body.addView(text("1 号农棚 · 实时监控", 11f, p.primary, true))
+        body.addView(text("1 号洛洛屋 · 实时监控", 11f, p.primary, true))
         body.addView(pageTitle.matchWidth().margins(top = 10))
         body.addView(pageSubtitle.matchWidth().margins(top = 6))
         body.addView(
@@ -917,6 +927,7 @@ class MainActivity : Activity() {
             contentDescription = "选择视频源"
             minimumHeight = dp(44)
             background = phoneWebActionSurface(p)
+            setPopupBackgroundDrawable(WebUi.dropdownFrostSurface(this@MainActivity, p))
         }
         monitorSourceSpinner = sourcePicker
         sourcePicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
@@ -1683,11 +1694,40 @@ class MainActivity : Activity() {
         monitorSourceList = visibleCameras()
         val choices = visibleSourceChoices()
         restoringSourcePicker = true
-        spinner.adapter = ArrayAdapter(
+        spinner.adapter = object : ArrayAdapter<String>(
             this,
-            android.R.layout.simple_spinner_dropdown_item,
+            android.R.layout.simple_spinner_item,
             choices.map { it.second },
-        )
+        ) {
+            init {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+
+            override fun getView(
+                position: Int,
+                convertView: View?,
+                parent: ViewGroup,
+            ): View = (super.getView(position, convertView, parent) as TextView).apply {
+                setTextColor(palette.text)
+                textSize = 13f
+                minHeight = dp(44)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), 0, dp(10), 0)
+            }
+
+            override fun getDropDownView(
+                position: Int,
+                convertView: View?,
+                parent: ViewGroup,
+            ): View = (super.getDropDownView(position, convertView, parent) as TextView).apply {
+                setTextColor(palette.text)
+                textSize = 13f
+                minHeight = dp(48)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), 0, dp(18), 0)
+                background = ColorDrawable(Color.TRANSPARENT)
+            }
+        }
         val index = choices.indexOfFirst { it.first == activeSourceKey() }
         spinner.setSelection(index.coerceAtLeast(0), false)
         sourceScanStatus?.visibility = if (sourceScanStatus?.text.isNullOrBlank()) View.GONE else View.VISIBLE
@@ -1773,7 +1813,7 @@ class MainActivity : Activity() {
         if (local.isEmpty() && logs.isEmpty()) {
             box.addView(
                 text(
-                    if (serverSource) "当前没有告警记录，农棚保持安静。" else "本机巡检告警保存在设备私有目录。",
+                    if (serverSource) "当前没有告警记录，洛洛屋保持安静。" else "本机巡检告警保存在设备私有目录。",
                     12f,
                     p.muted,
                 ).margins(top = 10),
@@ -1903,7 +1943,7 @@ class MainActivity : Activity() {
         val pageRoot = currentPageRoot
         fun dismissMenu() {
             if (overlay.parent != null) host.removeView(overlay)
-            pageRoot?.setRenderEffect(null)
+            if (canBlur) pageRoot?.setRenderEffect(null)
             dismissSettingsOverlay = null
         }
         dismissSettingsOverlay = ::dismissMenu
@@ -1969,9 +2009,9 @@ class MainActivity : Activity() {
             setSensorsVisible(!preferences.sensorsVisible)
             refreshCurrent()
         }
-        action("版本 ${BuildConfig.VERSION_NAME} · 农棚动态") { showNewsAndVersion() }
-        if (!phoneSource && serverSource) {
-            action(if (english) "退出当前账号" else "退出当前账号") { requestLogout() }
+        action("版本 ${BuildConfig.VERSION_NAME} · 洛洛屋动态") { showNewsAndVersion() }
+        if (screen != Screen.LOGIN && screen != Screen.REGISTER) {
+            action(if (english) "Sign out" else "退出登录") { requestLogout() }
         }
         menu.addView(
             text(
@@ -2112,7 +2152,7 @@ class MainActivity : Activity() {
         modeRow.addView(rosButton.weight())
         modeRow.addView(detectorButton.weight())
         body.addView(modeRow.matchWidth())
-        val name = WebUi.field(this, p, "名称", "例如：1 号农棚")
+        val name = WebUi.field(this, p, "名称", "例如：1 号洛洛屋")
         val address = WebUi.field(this, p, "地址", "https://192.168.1.100:4444")
         address.second.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         val port = WebUi.field(this, p, "端口 · 选填", "4444 / 8095", numeric = true)
@@ -3074,7 +3114,7 @@ class MainActivity : Activity() {
 
     private fun showNewsAndVersion() {
         val p = palette
-        val (_, body) = fullScreenModal("版本与农棚动态", "v${BuildConfig.VERSION_NAME}")
+        val (_, body) = fullScreenModal("版本与洛洛屋动态", "v${BuildConfig.VERSION_NAME}")
         val hero = ImageView(this).apply {
             setImageResource(R.drawable.farm_guardian_mark)
             scaleType = ImageView.ScaleType.FIT_CENTER
@@ -3084,7 +3124,7 @@ class MainActivity : Activity() {
         val versionBody = text("", 12f, p.muted)
         body.addView(versionTitle.matchWidth().margins(top = 15))
         body.addView(versionBody.matchWidth().margins(top = 8))
-        val newsTitle = text("正在读取农棚动态...", 18f, p.text, true)
+        val newsTitle = text("正在读取洛洛屋动态...", 18f, p.text, true)
         val newsBody = text("", 12f, p.muted)
         body.addView(WebUi.spacer(this, 18))
         body.addView(newsTitle.matchWidth())
@@ -3104,8 +3144,9 @@ class MainActivity : Activity() {
                 latestNews = news ?: latestNews
                 versionTitle.text = version?.let { "${it.versionName} · ${it.publishedAt}" } ?: "暂无版本信息"
                 versionBody.text = version?.changelog?.ifBlank { "当前没有更新说明。" } ?: "Hugo/版本接口暂时不可用。"
-                newsTitle.text = news?.title ?: "暂无农棚动态"
+                newsTitle.text = news?.title ?: "暂无洛洛屋动态"
                 newsBody.text = news?.news.orEmpty()
+                markApiContentSeen(version, news)
                 updateHomeHeading()
             },
             error = {
@@ -3115,101 +3156,130 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun loadNews() {
-        io(
-            { AppNewsClient(HugoApiEndpoints.news(HugoApiEndpoints.defaultBaseUrl)).fetch() },
-            success = {
-                if (it != null) {
-                    latestNews = it
-                    updateHomeHeading()
-                }
-            },
-            error = { },
-        )
-    }
-
     private fun updateHomeHeading() {
         heroTitle?.text = latestNews?.title?.ifBlank { null } ?: "我是小洛洛，与你相伴每一天 🐕。"
         heroSubtitle?.text = latestNews?.news?.ifBlank { null }
             ?: "打开画面、切换设备、查看告警。复杂的连接与识别，都安静地留在幕后。"
     }
 
-    private fun checkUpdate() {
+    private fun checkApiContent() {
+        if (apiContentChecking) return
+        apiContentChecking = true
         io(
-            { AppUpdateClient(HugoApiEndpoints.version(HugoApiEndpoints.defaultBaseUrl)).fetch() },
-            success = { update ->
-                if (update == null) return@io
-                latestUpdate = update
-                val unseen = AppNewsPolicy.isUnseen(
-                    AppNewsInfo(
-                        title = update.versionName,
-                        subtitle = update.versionName,
-                        news = update.changelog,
-                        subnews = "",
-                        publishedAt = update.publishedAt,
-                    ),
-                    preferences.appNewsSeenKey,
-                )
-                if (AppUpdatePolicy.isNewer(update, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) && unseen) {
-                    showUpdateDialog(update)
+            {
+                val update = runCatching {
+                    AppUpdateClient(HugoApiEndpoints.version(HugoApiEndpoints.defaultBaseUrl)).fetch()
+                }.getOrNull()
+                val news = runCatching {
+                    AppNewsClient(HugoApiEndpoints.news(HugoApiEndpoints.defaultBaseUrl)).fetch()
+                }.getOrNull()
+                update to news
+            },
+            success = { (update, news) ->
+                apiContentChecking = false
+                latestUpdate = update ?: latestUpdate
+                latestNews = news ?: latestNews
+                updateHomeHeading()
+                if (ApiContentPolicy.isUnseen(
+                        update,
+                        news,
+                        preferences.appVersionSeenKey,
+                        preferences.appNewsSeenKey,
+                    )
+                ) {
+                    showApiContentDialog(update, news)
                 }
             },
-            error = { },
+            error = { apiContentChecking = false },
         )
     }
 
-    private fun showUpdateDialog(update: AppUpdateInfo) {
+    private fun showApiContentDialog(update: AppUpdateInfo?, news: AppNewsInfo?) {
+        if (apiContentDialog?.isShowing == true) return
         val p = palette
-        val (_, body) = fullScreenModal("发现新版本", "v${update.versionName} · ${update.publishedAt}")
-        body.addView(text(update.changelog.ifBlank { "本次更新没有附加说明。" }, 13f, p.text).matchWidth())
-        if (!update.downloadUrl.isNullOrBlank()) {
+        val subtitle = when {
+            update != null && news != null -> "版本接口与洛洛屋动态已有新内容"
+            update != null -> "版本接口内容已更新"
+            else -> "洛洛屋动态接口内容已更新"
+        }
+        val (dialog, body) = fullScreenModal(
+            "API 内容已更新",
+            subtitle,
+            onDismiss = {
+                apiContentDialog = null
+                markApiContentSeen(update, news)
+            },
+        )
+        apiContentDialog = dialog
+        if (update != null) {
+            val updateTitle = "版本接口 · v${update.versionName}" +
+                if (update.publishedAt.isBlank()) "" else " · ${update.publishedAt}"
+            body.addView(text(updateTitle, 17f, p.text, true).matchWidth())
+            body.addView(
+                text(update.changelog.ifBlank { "版本接口没有附加更新说明。" }, 13f, p.text)
+                    .matchWidth().margins(top = 8),
+            )
+        }
+        if (news != null) {
+            body.addView(
+                text("洛洛屋动态 · ${news.title}", 17f, p.text, true)
+                    .matchWidth().margins(top = if (update == null) 0 else 20),
+            )
+            if (news.subtitle.isNotBlank()) {
+                body.addView(text(news.subtitle, 12f, p.primaryDark, true).matchWidth().margins(top = 6))
+            }
+            body.addView(text(news.news.ifBlank { "动态接口没有附加正文。" }, 13f, p.text).matchWidth().margins(top = 8))
+            if (news.subnews.isNotBlank()) {
+                body.addView(text(news.subnews, 12f, p.muted).matchWidth().margins(top = 8))
+            }
+            if (news.publishedAt.isNotBlank()) {
+                body.addView(text(news.publishedAt, 10f, p.muted).matchWidth().margins(top = 8))
+            }
+        }
+        val downloadUrl = update?.downloadUrl.orEmpty()
+        if (downloadUrl.isNotBlank()) {
             body.addView(
                 WebUi.button(this, p, "打开下载地址") {
                     runCatching {
-                        startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(update.downloadUrl)))
+                        startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(downloadUrl)))
                     }.onFailure { toast("无法打开下载地址") }
                 }.matchWidth().margins(top = 20),
             )
         }
-        body.addView(WebUi.button(this, p, "知道了", false) { preferences.appNewsSeenKey = AppNewsPolicy.seenKey(AppNewsInfo(update.versionName, update.versionName, update.changelog, "", update.publishedAt)) }.matchWidth().margins(top = 10))
+        body.addView(
+            WebUi.button(this, p, "知道了", false) { dialog.dismiss() }
+                .matchWidth().margins(top = 10),
+        )
+    }
+
+    private fun markApiContentSeen(update: AppUpdateInfo?, news: AppNewsInfo?) {
+        if (update != null) preferences.appVersionSeenKey = ApiContentPolicy.versionKey(update)
+        if (news != null) preferences.appNewsSeenKey = AppNewsPolicy.seenKey(news)
     }
 
     private fun requestLogout() {
-        val p = palette
-        val dialog = Dialog(this)
-        val root = WebUi.dialogCard(this, p, 20).apply {
-            addView(text("退出当前账号？", 22f, p.text, true))
-            addView(text("本机相机与已保存的局域网视频源仍会保留。", 12f, p.muted).margins(top = 8))
-            addView(
-                horizontal().apply {
-                    addView(WebUi.button(this@MainActivity, p, "取消", false) { dialog.dismiss() }.weight())
-                    addView(WebUi.button(this@MainActivity, p, "退出") {
-                        dialog.dismiss()
-                        io(
-                            {
-                                runCatching { api.logout() }
-                            },
-                            success = {
-                                serverSource = false
-                                directOnly = false
-                                phoneSource = false
-                                preferences.lanOnlyMode = false
-                                preferences.phoneOnlyMode = false
-                                showEntry()
-                            },
-                            error = {
-                                api.clearSession()
-                                showEntry()
-                            },
-                        )
-                    }.weight().margins(left = 8))
-                }.matchWidth().margins(top = 18),
-            )
+        if (!api.hasSession()) {
+            api.clearSession()
+            finishLogout()
+            return
         }
-        dialog.setContentView(root)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.show()
-        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        io(
+            { api.logout() },
+            success = { finishLogout() },
+            error = {
+                api.clearSession()
+                finishLogout()
+            },
+        )
+    }
+
+    private fun finishLogout() {
+        serverSource = false
+        directOnly = false
+        phoneSource = false
+        preferences.lanOnlyMode = false
+        preferences.phoneOnlyMode = false
+        showEntry()
     }
 
     private fun refreshCurrent() {
@@ -3390,6 +3460,7 @@ class MainActivity : Activity() {
         private const val DEBUG_OPEN_VERSION = "debug_open_version"
         private const val SENSOR_INTERVAL_MS = 3_000L
         private const val STATUS_INTERVAL_MS = 4_000L
+        private const val API_CONTENT_INTERVAL_MS = 60_000L
     }
 }
 

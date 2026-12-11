@@ -41,7 +41,7 @@ class SensorResourceView(
                 addView(
                     context.vertical().apply {
                         addView(context.text("环境资源", 9f, palette.primary, true))
-                        addView(context.text("农棚实时传感", 15f, palette.text, true).margins(top = 2))
+                        addView(context.text("洛洛屋实时传感", 15f, palette.text, true).margins(top = 2))
                     }.weight(),
                 )
                 addView(visibilitySwitch)

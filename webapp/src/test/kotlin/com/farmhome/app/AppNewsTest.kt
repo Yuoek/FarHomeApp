@@ -52,6 +52,46 @@ class AppNewsTest {
     }
 
     @Test
+    fun apiContentNoticeTracksChangedNewsAndVersionContent() {
+        val news = AppNewsInfo(
+            title = "洛洛屋动态",
+            subtitle = "今日提示",
+            news = "通风正常",
+            subnews = "监控页提示",
+            publishedAt = "2026-12-11T08:00:00+08:00",
+        )
+        val update = AppUpdateInfo(
+            versionCode = 1,
+            versionName = "1.0.0",
+            changelog = "接口内容一",
+            downloadUrl = null,
+            publishedAt = "2026-12-11T08:00:00+08:00",
+        )
+        val versionKey = ApiContentPolicy.versionKey(update)
+        val newsKey = AppNewsPolicy.seenKey(news)
+
+        assertFalse(
+            ApiContentPolicy.isUnseen(update, news, versionKey, newsKey),
+        )
+        assertTrue(
+            ApiContentPolicy.isUnseen(
+                update.copy(changelog = "接口内容二"),
+                news,
+                versionKey,
+                newsKey,
+            ),
+        )
+        assertTrue(
+            ApiContentPolicy.isUnseen(
+                update,
+                news.copy(news = "通风设备已更新"),
+                versionKey,
+                newsKey,
+            ),
+        )
+    }
+
+    @Test
     fun usesProductionHugoNewsEndpoint() {
         assertEquals(
             "https://yuoek.icu/api/farmhome/news/",

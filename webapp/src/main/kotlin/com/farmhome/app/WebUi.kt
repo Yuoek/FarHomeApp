@@ -102,6 +102,24 @@ object WebUi {
             elevation = context.dp(4).toFloat()
         }
 
+    fun dropdownFrostSurface(context: Context, palette: Palette): Drawable =
+        context.gradient(
+            if (isDark(palette)) {
+                intArrayOf(
+                    Color.argb(222, 48, 60, 50),
+                    Color.argb(194, 31, 41, 34),
+                )
+            } else {
+                intArrayOf(
+                    Color.argb(226, 255, 254, 248),
+                    Color.argb(202, 234, 242, 219),
+                )
+            },
+            16,
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            strokeColor = palette.glassHighlight,
+        )
+
     fun topbar(
         context: Context,
         palette: Palette,
@@ -123,7 +141,7 @@ object WebUi {
                             palette.glassHighlight,
                         )
                         clipToOutline = true
-                        contentDescription = "农家禽监控巴哥守望员"
+                        contentDescription = "洛洛家巴哥守望员"
                     },
                     LinearLayout.LayoutParams(context.dp(WebLayoutPolicy.MOBILE_BRAND_SIZE_DP), context.dp(WebLayoutPolicy.MOBILE_BRAND_SIZE_DP)),
                 )

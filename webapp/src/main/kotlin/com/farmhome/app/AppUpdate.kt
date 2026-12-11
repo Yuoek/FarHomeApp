@@ -249,6 +249,26 @@ object AppNewsPolicy {
         seenKey != this.seenKey(news)
 }
 
+object ApiContentPolicy {
+    fun versionKey(update: AppUpdateInfo): String =
+        listOf(
+            update.versionCode,
+            update.versionName,
+            update.changelog,
+            update.downloadUrl.orEmpty(),
+            update.publishedAt,
+        ).joinToString("|")
+
+    fun isUnseen(
+        update: AppUpdateInfo?,
+        news: AppNewsInfo?,
+        versionSeenKey: String,
+        newsSeenKey: String,
+    ): Boolean =
+        (update != null && versionKey(update) != versionSeenKey) ||
+            (news != null && AppNewsPolicy.isUnseen(news, newsSeenKey))
+}
+
 object AppNewsParser {
     fun parse(payload: String): AppNewsInfo? {
         val content = payload.trim()

@@ -393,7 +393,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_HORIZONTAL
             })
             addView(
-                text("农家禽监控", 30f, palette.primary, true, Gravity.CENTER).matchWidth()
+                text("洛洛家", 30f, palette.primary, true, Gravity.CENTER).matchWidth()
                     .margins(top = 14),
             )
             addView(
@@ -432,7 +432,7 @@ class MainActivity : Activity() {
             ).margins(top = 8),
         )
         card.addView(spacer(this@MainActivity, 18))
-        card.addView(text("Hugo API · 版本与农棚动态", 14f, palette.text, true))
+        card.addView(text("Hugo API · 版本与洛洛屋动态", 14f, palette.text, true))
         card.addView(
             text(
                 "当前：${preferences.hugoApiBaseUrl}\n默认连接本地 Hugo，也可以填写局域网 IP；部署后可直接改成域名。",
@@ -512,7 +512,7 @@ class MainActivity : Activity() {
         } else {
             header.addView(
                 vertical().apply {
-                    addView(text("农家禽监控", 16f, palette.text, true))
+                    addView(text("洛洛家", 16f, palette.text, true))
                     addView(text("FARM INTRUSION GUARD", 8f, palette.muted, true).margins(top = 3))
                 }.weight(),
             )
@@ -637,11 +637,11 @@ class MainActivity : Activity() {
             background = glassControlSurface(palette, 999)
             addView(text("ENTER", 20f, palette.text, true, Gravity.CENTER).matchWidth())
             addView(
-                text("进入农棚", 10f, palette.muted, true, Gravity.CENTER).matchWidth().margins(top = 4),
+                text("进入洛洛屋", 10f, palette.muted, true, Gravity.CENTER).matchWidth().margins(top = 4),
             )
             isClickable = true
             isFocusable = true
-            contentDescription = "进入农家禽监控登录页"
+            contentDescription = "进入洛洛家登录页"
             setOnClickListener { showLogin(entry = false) }
         }
         val entryCaption = text(
@@ -718,7 +718,7 @@ class MainActivity : Activity() {
                         ImageView(this@MainActivity).apply {
                             setImageResource(R.drawable.farm_guardian_mark)
                             scaleType = ImageView.ScaleType.FIT_CENTER
-                            contentDescription = "农家禽监控巴哥守望员标志"
+                            contentDescription = "洛洛家巴哥守望员标志"
                             background = glassSurface(palette, 999)
                             clipToOutline = true
                         },
@@ -732,7 +732,7 @@ class MainActivity : Activity() {
                     } else {
                         addView(
                             vertical().apply {
-                                addView(text("农家禽监控", 16f, palette.text, true))
+                                addView(text("洛洛家", 16f, palette.text, true))
                                 addView(
                                     text(
                                         "FARM INTRUSION GUARD",
@@ -774,7 +774,7 @@ class MainActivity : Activity() {
                 background = if (compactWidth) null else glassSurface(palette, 26)
                 addView(
                     text(
-                        if (compactWidth) "农场账号验证" else "—  农家禽监控 · 账号验证",
+                        if (compactWidth) "洛洛家账号验证" else "—  洛洛家 · 账号验证",
                         if (compactWidth) 9f else 10f,
                         palette.primary,
                         true,
@@ -1016,7 +1016,7 @@ class MainActivity : Activity() {
         }
         body.addView(
             text(
-                "创建农家禽账号",
+                "创建洛洛家账号",
                 if (compactWidth) 30f else 27f,
                 palette.primary,
                 true,
@@ -1263,7 +1263,7 @@ class MainActivity : Activity() {
         val fps = text("0.0", 28f, palette.text, true)
         val alertState = text("巡检正常", 11f, palette.primary, true)
         val alertTitle = text("暂未发现闯入", 20f, palette.text, true)
-        val alertTime = text("系统正在持续检测农棚区域", 12f, palette.muted)
+        val alertTime = text("系统正在持续检测洛洛屋区域", 12f, palette.muted)
         val logsBox = vertical(0)
 
         val heroTitle = text(
@@ -1278,8 +1278,8 @@ class MainActivity : Activity() {
             palette.muted,
         )
         val heroCopy = vertical(if (compactWidth) 18 else 34).apply {
-            val kicker = text("农家禽监控 · 云端巡检", 10f, palette.primary, true)
-            val liveChip = text("●  农棚 · 在线巡看", 9f, palette.primary, true).apply {
+            val kicker = text("洛洛家 · 云端巡检", 10f, palette.primary, true)
+            val liveChip = text("●  洛洛屋 · 在线巡看", 9f, palette.primary, true).apply {
                 if (!compactWidth) {
                     background = glassSurface(palette, 999)
                     setPadding(dp(10), dp(7), dp(10), dp(7))
@@ -1392,7 +1392,7 @@ class MainActivity : Activity() {
                     setPadding(dp(16), 0, 0, 0)
                     addView(text("巴哥守望员", 9f, palette.primary, true))
                     addView(
-                        text("每一座农棚，都有人帮你看守。", 14f, palette.text, true)
+                        text("每一座洛洛屋，都有人帮你看守。", 14f, palette.text, true)
                             .margins(top = 5),
                     )
                 },
@@ -1599,7 +1599,7 @@ class MainActivity : Activity() {
         currentStream = stream
         body.addView(
             vertical(2).apply {
-                addView(text("—  农家禽监控 · 实时监控", 10f, palette.primary, true))
+                addView(text("—  洛洛家 · 实时监控", 10f, palette.primary, true))
                 addView(heroTitle.margins(top = 10))
                 addView(heroSubtitle.margins(top = 7))
                 val sourceStatus = horizontal(9).margins(top = 15, bottom = 15)
@@ -2045,7 +2045,7 @@ class MainActivity : Activity() {
         val dialog = themedDialog()
         val content = vertical(20).apply {
             background = glassDialogSurface(palette, 24)
-            addView(text("—  农家禽监控 · FARMHOME", 10f, palette.primary, true))
+            addView(text("—  洛洛家 · FARMHOME", 10f, palette.primary, true))
             addView(text(title, 23f, palette.text, true).margins(top = 10))
             addView(text(message, 14f, palette.muted).margins(top = 12))
             val actions = horizontal().margins(top = 20)
@@ -2131,7 +2131,7 @@ class MainActivity : Activity() {
             ImageView(this).apply {
                 setImageResource(R.drawable.farm_guardian_mark)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = "农家禽监控巴哥守望员标志"
+                contentDescription = "洛洛家巴哥守望员标志"
                 background = glassSurface(palette, 999)
                 clipToOutline = true
             },
@@ -2149,7 +2149,7 @@ class MainActivity : Activity() {
             top.addView(
                 vertical().apply {
                     addView(
-                        text("农家禽监控", 16f, palette.text, true).apply {
+                        text("洛洛家", 16f, palette.text, true).apply {
                             maxLines = 1
                         },
                     )
@@ -3708,7 +3708,7 @@ class MainActivity : Activity() {
                 "视频仍保持播放，不会新增检测截图或告警。"
             } else {
                 current.lastEvent?.time?.ifBlank { current.lastTime }
-                    ?: current.lastTime.ifBlank { "系统正在持续检测农棚区域" }
+                    ?: current.lastTime.ifBlank { "系统正在持续检测洛洛屋区域" }
             }
             styleAlertCard(fields, active)
             renderLogs(fields.logsBox, if (inferenceOn) logs else emptyList(), 8)
@@ -4239,7 +4239,7 @@ class MainActivity : Activity() {
         val content = vertical(18).apply { background = glassDialogSurface(palette, 24) }
         content.addView(
             horizontal().apply {
-                addView(text("版本与农棚动态", 21f, palette.text, true).weight())
+                addView(text("版本与洛洛屋动态", 21f, palette.text, true).weight())
                 addView(
                     Button(this@MainActivity).apply {
                         text = "×"
@@ -4253,7 +4253,7 @@ class MainActivity : Activity() {
                         gravity = Gravity.CENTER
                         setTextColor(palette.text)
                         background = ColorDrawable(Color.TRANSPARENT)
-                        contentDescription = "关闭版本与农棚动态"
+                        contentDescription = "关闭版本与洛洛屋动态"
                         setOnClickListener { dialog.dismiss() }
                     },
                     LinearLayout.LayoutParams(dp(44), dp(44)),
@@ -4285,10 +4285,10 @@ class MainActivity : Activity() {
         content.addView(notesCard.matchWidth().margins(top = 14))
 
         val newsCard = webSection(12).apply {
-            addView(text("农棚动态", 14f, palette.text, true))
+            addView(text("洛洛屋动态", 14f, palette.text, true))
         }
         val newsTitle = text(
-            latestNews?.title ?: "正在读取农棚动态…",
+            latestNews?.title ?: "正在读取洛洛屋动态…",
             16f,
             palette.text,
             true,
@@ -4343,7 +4343,7 @@ class MainActivity : Activity() {
                     }
                     releaseNotes.text = currentUpdate?.changelog?.ifBlank { "暂无更新说明" }
                         ?: "接口暂不可用，请检查 Hugo API 地址或网络。"
-                    newsTitle.text = currentNews?.title ?: "农棚动态暂不可用"
+                    newsTitle.text = currentNews?.title ?: "洛洛屋动态暂不可用"
                     newsBody.text = currentNews?.news.orEmpty()
                     status.text = if (update != null || news != null) {
                         "接口已连接 · 可随时刷新"
@@ -4381,7 +4381,7 @@ class MainActivity : Activity() {
         content.addView(text("Hugo API 设置", 21f, palette.text, true))
         content.addView(
             text(
-                "版本与农棚动态共用同一个 Hugo 地址。先使用本地 Hugo，部署后直接填写域名即可。",
+                "版本与洛洛屋动态共用同一个 Hugo 地址。先使用本地 Hugo，部署后直接填写域名即可。",
                 13f,
                 palette.muted,
             ).margins(top = 7),
@@ -4465,7 +4465,7 @@ class MainActivity : Activity() {
             ImageView(this).apply {
                 setImageResource(R.drawable.farm_guardian_mark)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = "农家禽监控巴哥守望员标志"
+                contentDescription = "洛洛家巴哥守望员标志"
             },
             LinearLayout.LayoutParams(dp(54), dp(54)).apply {
                 setMargins(0, 0, dp(12), 0)
@@ -4474,7 +4474,7 @@ class MainActivity : Activity() {
         val headingText = vertical()
         headingText.addView(
             text(
-                if (english) "A new FarmHome version is available" else "农家禽监控有新版本",
+                if (english) "A new FarmHome version is available" else "洛洛家有新版本",
                 20f,
                 palette.text,
                 true,
@@ -4582,7 +4582,7 @@ class MainActivity : Activity() {
             ImageView(this).apply {
                 setImageResource(R.drawable.farm_guardian_mark)
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = "农家禽监控巴哥守望员标志"
+                contentDescription = "洛洛家巴哥守望员标志"
             },
             LinearLayout.LayoutParams(dp(54), dp(54)).apply {
                 setMargins(0, 0, dp(12), 0)
@@ -4590,7 +4590,7 @@ class MainActivity : Activity() {
         )
         val headingText = vertical()
         headingText.addView(
-            text(if (english) "Farm news" else "农棚动态", 20f, palette.text, true),
+            text(if (english) "Farm news" else "洛洛屋动态", 20f, palette.text, true),
         )
         if (news.publishedAt.isNotBlank()) {
             headingText.addView(
@@ -5022,7 +5022,7 @@ class MainActivity : Activity() {
     private fun launchExternalQrScanner() {
         IntentIntegrator(this)
             .setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
-            .setPrompt("扫描农棚设备二维码")
+            .setPrompt("扫描洛洛屋设备二维码")
             .setBeepEnabled(false)
             .setOrientationLocked(false)
             .initiateScan()
@@ -5389,7 +5389,7 @@ class MainActivity : Activity() {
                     "闯入告警",
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
-                    description = "农家禽监控人员闯入告警"
+                    description = "洛洛家人员闯入告警"
                     enableVibration(true)
                 },
             )
@@ -6048,7 +6048,7 @@ class MainActivity : Activity() {
             if (!showingLogin) {
                 action("界面外观") { showAppearanceSettings() }
             }
-            action("版本 ${BuildConfig.VERSION_NAME} · 农棚动态") {
+            action("版本 ${BuildConfig.VERSION_NAME} · 洛洛屋动态") {
                 showVersionInfoDialog()
             }
             if (screen != Screen.LOGIN && screen != Screen.REGISTER && !showingLogin) {

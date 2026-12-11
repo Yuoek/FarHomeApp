@@ -12,6 +12,8 @@
 - `FarmHome-1.0.0-debug.apk`：Android Debug 签名 APK。
 - `FarmHome-1.0.0-debug.apk.sha256`：SHA-256 校验文件。
 - `FarmHome-1.0.0-debug.apk.verify.txt`：`apksigner` 签名验证输出。
+- `FarmHome-1.0.0-release-unsigned.apk`：完整 Release 构建，正式签名前不可直接安装。
+- `FarmHome-1.0.0-release-unsigned.apk.sha256`：Release 构建的 SHA-256 校验文件。
 
 ## 安装
 
@@ -23,6 +25,7 @@ adb install -r release/FarmHome-1.0.0-debug.apk
 
 ```sh
 sha256sum -c release/FarmHome-1.0.0-debug.apk.sha256
+sha256sum -c release/FarmHome-1.0.0-release-unsigned.apk.sha256
 ```
 
 ## 代码与许可证

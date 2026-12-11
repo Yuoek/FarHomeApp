@@ -41,7 +41,7 @@ class SensorPanelView(
                 addView(
                     context.vertical().apply {
                         addView(context.text("环境感知", 9f, palette.primary, true))
-                        addView(context.text("农棚传感数据", 18f, palette.text, true).margins(top = 4))
+                        addView(context.text("洛洛屋传感数据", 18f, palette.text, true).margins(top = 4))
                     }.weight(),
                 )
                 addView(visibilitySwitch)
