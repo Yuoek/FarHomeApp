@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_pug_leaf">
+    <target
+        android:animation="@animator/pug_leaf_sway"
+        android:name="leafSway" />
+    <target
+        android:animation="@animator/pug_leaf_rotate"
+        android:name="leafRotate" />
+</animated-vector>

@@ -1,0 +1,57 @@
+plugins {
+    id "com.android.application"
+}
+
+apply plugin: "org.jetbrains.kotlin.android"
+
+def hugoApiBaseUrl = (
+    findProperty("farmHomeHugoBaseUrl") ?: "http://127.0.0.1:1313/"
+).toString().trim().replaceAll('/+$', '')
+
+android {
+    namespace "com.farmhome.app"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.farmhome.app"
+        minSdk 24
+        targetSdk 35
+        versionCode 52
+        versionName "2.0.12"
+        buildConfigField "String", "HUGO_API_BASE_URL", "\"${hugoApiBaseUrl}\""
+        buildConfigField "String", "UPDATE_ENDPOINT", "\"${hugoApiBaseUrl}/api/farmhome/version/\""
+        buildConfigField "String", "NEWS_ENDPOINT", "\"${hugoApiBaseUrl}/api/farmhome/news/\""
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    sourceSets {
+        main {
+            kotlin.srcDirs = ["src/main/kotlin"]
+            res.srcDirs = ["src/main/res", "../app/src/main/res"]
+            assets.srcDirs = ["src/main/assets", "../app/src/main/assets"]
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+
+dependencies {
+    implementation "com.journeyapps:zxing-android-embedded:4.3.0"
+    implementation "com.google.ai.edge.litert:litert:2.3.0"
+    testImplementation "junit:junit:4.13.2"
+}

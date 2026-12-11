@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">农家禽监控</string>
+    <string name="illustration_opacity_percent">图片透明度 %1$d%%</string>
+</resources>
