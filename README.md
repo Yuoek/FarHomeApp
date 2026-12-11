@@ -8,16 +8,27 @@ FarmHome 农家禽监控 Android 客户端。当前发布模块为 `webapp`，�
 - 最低系统：Android 7.0（API 24）
 - 目标系统：Android 15（API 35）
 - 主模块：`webapp`
-- 已打包 APK：[`dist/FarmHome-2.0.12-debug.apk`](dist/FarmHome-2.0.12-debug.apk)
+- 已打包 APK：[`release/FarmHome-2.0.12-debug.apk`](release/FarmHome-2.0.12-debug.apk)
 
-> `dist` 中的 APK 使用 Android Debug 签名，可直接侧载安装，但不适合直接上架应用商店。正式发布请使用自己的 release keystore 重新签名。
+> `release` 中的 APK 使用 Android Debug 签名，可直接侧载安装，但不适合直接上架应用商店。正式发布请使用自己的 release keystore 重新签名。
+
+## 上游仓库与代码来源
+
+本项目的 Android 端使用了 [lp6m/yolov5s_android](https://github.com/lp6m/yolov5s_android) 的代码与模型，并在 FarmHome 场景中进行了修改和扩展：
+
+- 使用上游提供的 `yolov5s_int8_320.tflite` 模型。
+- 参考并改造了上游的 Android Camera2 图像采集、LiteRT/TFLite 推理、输入预处理和检测结果解析实现。
+- FarmHome 的账号、设备管理、IP/MJPEG、ROS 视频、远程 NPU/GPU 节点、告警截图和界面代码是独立实现或针对本项目修改的内容。
+- 本项目不是 `lp6m/yolov5s_android` 的官方客户端，上游项目也不负责 FarmHome 的部署和支持。
+
+上游项目采用 **GPL-3.0**。完整许可证保存在 [`YOLOV5S_LICENSE.md`](YOLOV5S_LICENSE.md)，其他第三方说明见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。重新分发 APK 时，应同时提供对应源代码和许可证，并遵守 GPL-3.0 的源码开放要求。
 
 ## 快速安装
 
 使用 ADB 安装：
 
 ```sh
-adb install -r dist/FarmHome-2.0.12-debug.apk
+adb install -r release/FarmHome-2.0.12-debug.apk
 ```
 
 也可以在手机文件管理器中打开 APK。若系统阻止安装，请允许当前文件管理器“安装未知应用”。
@@ -68,7 +79,7 @@ app/
 │   ├── src/main/kotlin/         # 当前 Kotlin 页面、相机、网络和推理代码
 │   └── src/test/kotlin/         # JVM 单元测试
 ├── artwork/                     # 巴哥守望员 SVG 源文件
-├── dist/                        # 已打包、可直接安装的 APK
+├── release/                        # 已打包、可直接安装的 APK
 ├── build-android.sh             # Android SDK/aapt2 包装脚本
 ├── build.gradle                 # Gradle 插件配置
 ├── settings.gradle              # 声明 :app 与 :webapp
@@ -137,18 +148,18 @@ webapp/build/outputs/apk/debug/webapp-debug.apk
 发布目录中的命名产物：
 
 ```text
-dist/FarmHome-2.0.12-debug.apk
-dist/FarmHome-2.0.12-debug.apk.sha256
+release/FarmHome-2.0.12-debug.apk
+release/FarmHome-2.0.12-debug.apk.sha256
 ```
 
-如需更新 `dist`：
+如需更新 `release`：
 
 ```sh
 mkdir -p dist
 cp webapp/build/outputs/apk/debug/webapp-debug.apk \
-   dist/FarmHome-2.0.12-debug.apk
-sha256sum dist/FarmHome-2.0.12-debug.apk > \
-   dist/FarmHome-2.0.12-debug.apk.sha256
+   release/FarmHome-2.0.12-debug.apk
+sha256sum release/FarmHome-2.0.12-debug.apk > \
+   release/FarmHome-2.0.12-debug.apk.sha256
 ```
 
 ## Go 与 Hugo 地址配置
@@ -251,13 +262,13 @@ FARM_HOME_ONLINE=1 ./build-android.sh \
 
 ```sh
 "$ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose \
-  dist/FarmHome-2.0.12-debug.apk
+  release/FarmHome-2.0.12-debug.apk
 ```
 
 检查 APK 哈希：
 
 ```sh
-sha256sum -c dist/FarmHome-2.0.12-debug.apk.sha256
+sha256sum -c release/FarmHome-2.0.12-debug.apk.sha256
 ```
 
 ## 常见问题
@@ -327,8 +338,10 @@ FARM_HOME_ONLINE=1 ./build-android.sh :webapp:assembleRelease
 
 ## 第三方与许可证
 
-- YOLOv5s INT8 模型来源、GPL-3.0 约束和使用说明见 [`YOLOV5S_LICENSE.md`](YOLOV5S_LICENSE.md)。
+- 上游仓库：[lp6m/yolov5s_android](https://github.com/lp6m/yolov5s_android)。
+- YOLOv5s INT8 模型和 Android Camera2/LiteRT 集成代码基于该上游项目修改。
+- 完整 GPL-3.0 文本见 [`YOLOV5S_LICENSE.md`](YOLOV5S_LICENSE.md)。
 - 其他第三方组件说明见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
-- 对外分发包含该模型的 APK 前，应完成相应的 GPL 合规审查。
+- 对外分发 APK 时，应提供本仓库对应源代码和许可证，并完成相应的 GPL 合规审查。
 
 本仓库是新初始化的独立 Android Git 仓库，不依赖同一工作区中的 Go 或 Hugo 源码。摄像头记录、登录会话、构建缓存和测试截图不会提交到 Git。
