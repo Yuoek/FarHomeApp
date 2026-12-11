@@ -1,112 +1,334 @@
 # FarmHome Android
 
-农家禽监控的原生 Kotlin Android 客户端。支持手机本机摄像头、IP/MJPEG 与 PC ROS
-视频源；Go 服务同时负责账号认证、摄像头管理、跨网段视频代理和推理帧中转。本工程
-不包含 Go 源码，Android Kotlin 源码独立位于 `app/`，Gradle 通过
-`project(":app").projectDir` 引用该目录。
+FarmHome 农家禽监控 Android 客户端。当前发布模块为 `webapp`，支持手机摄像头、IP/MJPEG、PC ROS、本地 CPU YOLO、远程 NPU/GPU 推理节点、告警截图以及 Go/Hugo 服务同步。
 
-## 2.0 重构模块
+- 当前版本：`2.0.12`
+- `versionCode`：`52`
+- 应用包名：`com.farmhome.app`
+- 最低系统：Android 7.0（API 24）
+- 目标系统：Android 15（API 35）
+- 主模块：`webapp`
+- 已打包 APK：[`dist/FarmHome-2.0.12-debug.apk`](dist/FarmHome-2.0.12-debug.apk)
 
-新版 App 不再在旧页面类上继续叠加样式，而是使用独立模块 `webapp`：
+> `dist` 中的 APK 使用 Android Debug 签名，可直接侧载安装，但不适合直接上架应用商店。正式发布请使用自己的 release keystore 重新签名。
 
-- `webapp` 是新的应用入口，页面树按 Go 网站手机端重建，包括入口、登录/注册、实时总览、监控画面和登录设备。
-- 新模块复制并复用了旧 App 中已经验证的相机、IP/ROS 视频、YOLO CPU/NPU/GPU、Go API、Hugo 版本/动态、局域网扫描和告警实现。
-- `app` 保留为上一版源码与功能参考，不参与新版页面迭代。
-- 宽屏设备不会切换成另一套桌面 UI，而是居中显示同一个手机组件树，最大宽度为 `560dp`。
+## 快速安装
 
-新版构建：
+使用 ADB 安装：
+
+```sh
+adb install -r dist/FarmHome-2.0.12-debug.apk
+```
+
+也可以在手机文件管理器中打开 APK。若系统阻止安装，请允许当前文件管理器“安装未知应用”。
+
+首次启动后可以：
+
+1. 选择“离线进入本机巡检”，不连接服务器直接使用手机摄像头。
+2. 在“服务器设置”中填写 Go 服务地址，例如 `http://192.168.1.101:8091`。
+3. 在“Hugo API 设置”中填写博客地址，例如 `https://yuoek.icu`。
+4. 使用 Go 服务注册或登录账号，以启用在线设备、跨网段代理和账号同步。
+
+服务器地址是 Go 服务根地址，不是摄像头地址。登录页也可以直接添加同网段 IP 摄像头或 PC ROS 视频桥。
+
+## 功能概览
+
+### 视频来源
+
+- 手机 Camera2 前后摄像头。
+- 同网段 IP/MJPEG 摄像头，包括 Android IP Camera。
+- 跨网段 IP 摄像头，通过 Go `/api/cameras/{id}/raw` 中转。
+- PC ROS 视频桥 MJPEG 流，可直接连接，也可通过 Go 中转。
+- 支持自动、竖屏、横屏方向，以及 `4:3`、`3:4`、`16:9`、`9:16` 画幅。
+- 支持拖动、缩放、旋转、镜像、填充、全屏和前后摄像头切换。
+
+### 推理与告警
+
+- 手机 CPU：随 APK 打包的 YOLOv5s INT8 TFLite 模型。
+- 远程 CPU/NPU/GPU：通过推理节点 `/api/inference` 探测，通过 `/api/detect` 提交 JPEG。
+- 视频来源与推理引擎独立切换；关闭推理不会停止视频。
+- 同网段节点优先直连，跨网段或直连失败时可以使用 Go 中转。
+- 连续帧去抖后生成本机告警，并在应用私有目录保存带检测框的截图。
+- 手机摄像头、IP 摄像头和 ROS 视频各自保存推理选择。
+
+### 服务同步
+
+- Go 服务：账号注册/登录、设备管理、跨网段视频与推理代理、告警和登录设备。
+- Hugo 服务：版本信息、农棚动态和自定义 API 地址。
+- 登录会话保存在 Android 应用的 Cookie 存储中；退出登录会清除当前服务的会话。
+- 离线模式不要求 Go 服务或账号，但无法使用 Go 中保存的跨网段设备。
+
+## 工程结构
+
+```text
+app/
+├── app/                         # 旧版参考模块，同时提供共享 Android 资源与 TFLite 模型
+├── webapp/                      # 当前发布入口
+│   ├── src/main/AndroidManifest.xml
+│   ├── src/main/kotlin/         # 当前 Kotlin 页面、相机、网络和推理代码
+│   └── src/test/kotlin/         # JVM 单元测试
+├── artwork/                     # 巴哥守望员 SVG 源文件
+├── dist/                        # 已打包、可直接安装的 APK
+├── build-android.sh             # Android SDK/aapt2 包装脚本
+├── build.gradle                 # Gradle 插件配置
+├── settings.gradle              # 声明 :app 与 :webapp
+├── gradle.properties
+├── THIRD_PARTY_NOTICES.md
+└── YOLOV5S_LICENSE.md
+```
+
+`webapp` 通过 Gradle `sourceSets` 复用旧模块中的图片、Android 资源和模型。旧模块的 Kotlin 页面仅用于历史参考，后续功能应在 `webapp` 中修改。
+
+## 构建环境
+
+| 依赖 | 版本或说明 |
+| --- | --- |
+| JDK | 17 |
+| Android SDK | API 35 平台与 Build Tools 35 |
+| Gradle | 9.8.1 |
+| Android Gradle Plugin | 9.4.0 |
+| Kotlin Gradle Plugin | 2.3.10 |
+| LiteRT | 2.3.0 |
+| ZXing Android Embedded | 4.3.0 |
+
+设置 Android SDK：
+
+```sh
+export ANDROID_SDK_ROOT=/path/to/android-sdk
+# 或
+export ANDROID_HOME=/path/to/android-sdk
+```
+
+确认环境：
+
+```sh
+java -version
+gradle --version
+```
+
+## 构建 APK
+
+### 已有 Gradle 缓存
 
 ```sh
 ./build-android.sh :webapp:testDebugUnitTest :webapp:assembleDebug
 ```
 
-APK：
+`build-android.sh` 默认以 `--offline` 模式运行，适合依赖已缓存或部署环境不能联网的情况。
+
+### 首次构建或允许联网
+
+```sh
+FARM_HOME_ONLINE=1 ./build-android.sh :webapp:testDebugUnitTest :webapp:assembleDebug
+```
+
+### 同时执行 Lint
+
+```sh
+FARM_HOME_ONLINE=1 ./build-android.sh :webapp:testDebugUnitTest :webapp:assembleDebug :webapp:lintDebug
+```
+
+原始 Gradle 产物：
 
 ```text
 webapp/build/outputs/apk/debug/webapp-debug.apk
 ```
 
-## 旧版架构
-
-- `MainActivity`：登录、手机/IP 视频源、总览、监控、检测参数、告警和登录设备管理界面。
-- `ApiClient`：调用 Go 服务 JSON 接口，持久化登录 Cookie，处理会话失效。
-- `DirectCameraNetworking`：判断手机与摄像头是否位于同一 IPv4 网段，同网段直接访问摄像头 MJPEG；Go 只用于跨网段。
-- `LivePreviewView`：手机 Camera2 与 IP/MJPEG 的 JPEG 帧进入统一解码、Canvas 绘制与交互逻辑，支持可选画幅、手动横竖屏、放大、拖动、旋转、镜像、填充和全屏。
-- `DisplaySettings` / `PreviewGeometry` / `CameraPreviewSizing`：持久化画幅与屏幕方向，让预览框保持 4:3、3:4、16:9 或 9:16，并统一计算传感器旋转后的画面尺寸。
-- `JpegCameraController`：按用户选择的 `后置 / 前置` 镜头，把手机 Camera2 输出为连续 JPEG 帧；画面渲染和可选 LiteRT 推理消费同一种帧，关闭推理时只停止推理消费者。
-- `LocalStreamInferenceController`：从视频流 JPEG 帧异步取帧，在手机 CPU 上运行 YOLO，不阻塞视频播放。
-- `OnDeviceYoloDetector` / `YoloPostProcessor`：加载随 APK 打包的 YOLOv5s INT8 模型，完成 letterbox、输入量化、检测解码和 NMS。
-- `InferenceInputGeometry`：把方形网络输入中的检测坐标还原到原始横屏/竖屏摄像头帧，避免拉伸导致的框偏移。
-
-首次启动可直接选择“离线进入本机巡检”，在不连接 Go 服务器的情况下查看手机摄像头。需要账号同步和登录设备管理时，再从登录页或应用内顶部“服务”填写 Go 服务根地址，例如 `http://192.168.1.101:8091`。该地址不是摄像头自身的地址。
-
-登录页支持注册新账号。注册请求发送到 Go 服务的 `/api/auth/register`，成功后自动创建登录会话；离线巡检不需要账号。
-
-巴哥犬 Logo、登录主插画和花园背景采用项目内的扁平卡通矢量设计，突出额头褶皱、深色面罩、小口鼻、青绿色领巾和叶片守望标记，使用柔和奶油绿、杏色和粉色。原始 SVG 位于 `artwork/`，Android 背景同时带有原生矢量叶片摆动动画。登录页“调整插画透明度”或应用顶部“外观”可在 20%–100% 之间调整插画透明度，设置会保存在当前设备。
-
-Android 端保留“手机摄像头 / IP 摄像头”双来源。IP 来源可刷新、添加和移除 MJPEG 或 YOLO/ROS 设备；手机来源不依赖 Go 服务，通知点击也会通过 `OPEN_DEVICE_CAMERA` 直接回到本机画面。
-
-视频来源卡片提供“自动 / 竖屏 / 横屏”与“4:3 / 3:4 / 16:9 / 9:16”两组持久化选项，默认 4:3 和自动方向。手动选择方向会锁定 Activity 方向，选择自动后恢复 `fullSensor`；预览框始终按当前屏幕可用空间等比缩放并居中。传感器角度和设备显示角度共同决定每帧旋转，配置变化时只更新布局，不重建第二套渲染矩阵。
-
-视频与推理默认分离，启动时不执行 YOLO。每路视频来源分别保存 CPU、NPU 或 GPU 选择：
-
-- “CPU”通过 `LocalStreamInferenceController` 在手机端运行 `assets/yolov5s_int8_320.tflite`。
-- “NPU / GPU”是否可选只看对应推理节点是否在线，与视频话题状态无关。
-- Go 后端还可登记独立 CPU 节点；Android 的 CPU 仍固定使用内置 TFLite，因此不依赖网络。
-- 选择 NPU/GPU 时，App 把当前视频流取到的 JPEG 帧发送到 `/api/detect`；推理节点不会读取或接管摄像头视频源。
-- App 会扫描同网段主机的 `8090` 和 `8080` 端口，读取 `/api/inference` 中的
-  `engine`、`backend` 和 `available`，并把发现的 NPU/GPU 节点保存在本机。
-- 纯局域网模式直接调用节点 `/api/detect`，不要求 Go 服务、登录或节点地址手动配置；
-  Go 服务中的节点只作为跨网段或本机探测失败时的后备。
-- 同网段 IP 摄像头和 PC ROS 视频桥直接连接到手机，不经过 Go；登录页可进入
-  “同网段 IP / ROS”，设备地址保存在本机。
-- Go 不可用或未配置时，已保存的同网段摄像头仍可播放并运行 CPU YOLO。跨网段设备才要求 Go。
-- 局域网扫描会探测网段内 IP 摄像头的 `4444/info.json` 和 PC ROS 视频桥的
-  `8095/api/ros/topics`，自动保存发现的设备；ROS 话题切换也直接调用 PC 的
-  `/api/ros/topic`。
-- 纯局域网模式会记住并按直连模式启动；“监控”打开全屏实时画面，“设备”只显示本机直连设备，不发起任何 Go 请求。
-- 在线模式复用同一套总览、全屏监控和设备对话框，只将设备/会话数据来源切换为 Go，避免在线与离线出现不同的页面路径。
-- 手机/IP、前后摄和 CPU/不推理切换原位更新当前预览，不重建 Activity 页面。
-- 关闭推理时视频继续播放，但不会显示检测框或产生新的检测告警。
-- 推理和预览使用同一个解码位图坐标；横竖屏切换后，旧方向的迟到推理结果会被丢弃。
-- ROS 视频会先确认 PC 视频桥已切换到目标话题，再打开原始画面；若其他客户端抢占同一 ROS 订阅，迟到的旧话题状态和画面会被丢弃并自动恢复。
-- 同一 ROS Image 话题允许多个发布者，但视频桥会把它标记为歧义并禁止选择，避免不同摄像头的帧交错。IP 摄像头转发默认发布到 `/farm_camera/image_raw`，USB 摄像头继续使用 `/image_raw`。
-- 未手动选择 ROS 话题时，添加流程会自动绑定一个单发布者 Image 话题，并优先使用 `/farm_camera/image_raw`。
-- YOLO 输入使用保持比例、灰度填充的 letterbox，而不是把宽屏画面直接拉伸成正方形；检测框再按填充偏移映射回原图。
-
-连续帧去抖触发告警后，带检测框截图保存在应用私有目录，并可在同一页面的本机告警日志中查看。
-
-ROS 视频和推理使用两条独立链路：
-
-- PC 的视频桥订阅 `sensor_msgs/Image`，只输出原始 JPEG MJPEG，不加载模型。
-- App 直接读取 PC 视频桥的 `/raw`，并直接调用 `/api/ros/topics`、
-  `/api/ros/topic` 和 `/api/status`；无需 Go、登录或公网中转。
-- App 的 CPU 推理直接消费该 JPEG；同网段 NPU/GPU 直连提交，
-  跨网段或探测失败时再通过 Go 提交给独立节点。
-- 昇腾 `rosYolo` 默认以 `INFERENCE_ONLY=1` 启动，只接收 App 提交的 JPEG；
-  不再打开摄像头流，`/api/camera/source` 返回 `410`。
-- 关闭推理时 ROS 视频继续播放；切换推理引擎不会切换或重启 ROS 视频话题。
-
-手机 Camera2 通过 `ImageReader` 输出 JPEG，帧进入统一的解码和 Canvas 管线；缩放、拖动、旋转、镜像、填充和检测框使用同一矩阵。暂停和全屏会先关闭当前 Camera2 会话，再打开新会话，避免相机设备被双重占用。
-
-当前打包的是 `lp6m/yolov5s_android` 中的 COCO YOLOv5s INT8 权重，因此“人员”对应 COCO `person`，“家禽”对应 COCO 的 `bird` 类。若要让鸡、鸭、鹅等分类更准确，可在训练项目自有的农家禽数据集后，用相同输出布局重新导出 320×320 TFLite 模型并替换该 asset。上游模型仓库采用 GPL-3.0；对外分发 APK 前应完成相应的许可证合规审查。
-
-## 构建
-
-需要 JDK 17、Android SDK（API 35 和对应 build-tools）以及 Gradle 9.8.1。应用最低支持 Android 7.0（API 24），端侧运行时使用 `com.google.ai.edge.litert:litert:2.3.0`。
-
-```sh
-./build-android.sh testDebugUnitTest assembleDebug lintDebug
-```
-
-离线构建要求 Gradle 缓存已经包含 AGP 9.4.0、Kotlin 2.3.10、ZXing Android Embedded 4.3.0、LiteRT 2.3.0 及其传递依赖。首次构建可允许 Gradle 下载依赖：
-
-```sh
-FARM_HOME_ONLINE=1 ./build-android.sh testDebugUnitTest assembleDebug lintDebug
-```
-
-产物：
+发布目录中的命名产物：
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+dist/FarmHome-2.0.12-debug.apk
+dist/FarmHome-2.0.12-debug.apk.sha256
 ```
+
+如需更新 `dist`：
+
+```sh
+mkdir -p dist
+cp webapp/build/outputs/apk/debug/webapp-debug.apk \
+   dist/FarmHome-2.0.12-debug.apk
+sha256sum dist/FarmHome-2.0.12-debug.apk > \
+   dist/FarmHome-2.0.12-debug.apk.sha256
+```
+
+## Go 与 Hugo 地址配置
+
+### Go 服务
+
+Go 服务默认监听 `8091`，在 App 中填写服务器根地址：
+
+```text
+http://192.168.1.101:8091
+```
+
+不要把 IP 摄像头的 `4444` 端口或推理节点的 `8090` 端口填写为 Go 服务地址。服务器地址保存在本机偏好中，修改后不需要重新编译 APK。
+
+### Hugo 服务
+
+App 的版本和动态接口来自 Hugo：
+
+```text
+https://你的域名/api/farmhome/version/
+https://你的域名/api/farmhome/news/
+```
+
+默认构建地址为：
+
+```text
+http://127.0.0.1:1313
+```
+
+可以在构建时覆盖：
+
+```sh
+FARM_HOME_ONLINE=1 ./build-android.sh \
+  -PfarmHomeHugoBaseUrl=https://yuoek.icu \
+  :webapp:assembleDebug
+```
+
+也可以安装后在 App 的“Hugo API 设置”中修改。
+
+### 真机连接本机 Hugo
+
+Hugo 运行在开发电脑时，可以通过 ADB 反向端口将手机的 `127.0.0.1:1313` 转发到电脑：
+
+```sh
+adb reverse tcp:1313 tcp:1313
+```
+
+Hugo 需要在电脑上监听可被反向映射的端口：
+
+```sh
+hugo server --bind 0.0.0.0
+```
+
+Go 服务同样可以临时反向映射：
+
+```sh
+adb reverse tcp:8091 tcp:8091
+```
+
+## 网络与安全说明
+
+- Android 9 及以上默认限制明文 HTTP；本应用为局域网部署显式允许 HTTP。
+- 公网部署建议通过 Caddy、Nginx 或 Cloudflare Tunnel 提供 HTTPS。
+- 应用不加载外部 WebView 页面，界面由原生 Kotlin 组件构建。
+- 摄像头凭据只由 Go 服务或 Android 私有偏好保存，不应写入仓库。
+- 建议在 Go 部署时设置独立的 `CAMERA_PASSWORD`，不要使用公开的默认密码。
+- IP 摄像头、ROS 桥和推理节点只需要开放给手机或 Go 服务所在网段，不建议直接暴露到公网。
+- 告警截图保存在应用私有目录；清除应用数据会删除本机告警、偏好和会话。
+
+## Android 权限
+
+| 权限 | 用途 |
+| --- | --- |
+| `CAMERA` | 手机 Camera2 前后摄像头和二维码扫描 |
+| `INTERNET` | Go、Hugo、摄像头和推理节点通信 |
+| `ACCESS_NETWORK_STATE` | 判断当前网络并执行局域网探测 |
+| `POST_NOTIFICATIONS` | Android 13 及以上的告警通知 |
+| `WRITE_EXTERNAL_STORAGE` | 仅 Android 9 及以下导出日志或截图时使用 |
+
+拒绝相机权限后，仍可使用 IP 摄像头、PC ROS 和离线服务配置；手机摄像头功能会提示重新授权。
+
+## 测试与验证
+
+运行当前模块单元测试：
+
+```sh
+./build-android.sh :webapp:testDebugUnitTest
+```
+
+执行完整构建和 Lint：
+
+```sh
+FARM_HOME_ONLINE=1 ./build-android.sh \
+  :webapp:testDebugUnitTest \
+  :webapp:assembleDebug \
+  :webapp:lintDebug
+```
+
+检查 APK 签名：
+
+```sh
+"$ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose \
+  dist/FarmHome-2.0.12-debug.apk
+```
+
+检查 APK 哈希：
+
+```sh
+sha256sum -c dist/FarmHome-2.0.12-debug.apk.sha256
+```
+
+## 常见问题
+
+### 构建提示找不到 aapt2
+
+确认 `ANDROID_SDK_ROOT` 或 `ANDROID_HOME` 指向包含 `build-tools` 的 Android SDK。脚本会自动选择已有 Build Tools 中的 `aapt2`，也可以通过 `FARM_GUARD_AAPT2=/path/to/aapt2` 手动指定。
+
+### 离线构建提示依赖缺失
+
+首次构建需要联网下载 Gradle 依赖：
+
+```sh
+FARM_HOME_ONLINE=1 ./build-android.sh :webapp:assembleDebug
+```
+
+成功构建一次后，再次执行普通命令即可使用本地缓存。
+
+### App 能离线打开，但登录失败
+
+检查：
+
+1. Go 服务是否监听 `8091`。
+2. 手机是否能访问填写的服务器 IP。
+3. 是否误填了摄像头或推理节点端口。
+4. 服务器使用 HTTPS 时，手机是否能信任对应证书。
+
+### IP 摄像头无法显示
+
+- 同网段摄像头会优先由手机直连，目标是 `4444/info.json` 和 `4444/video/mjpeg`。
+- 跨网段摄像头需要 Go 服务能够访问摄像头。
+- 自签名 HTTPS 摄像头可能需要 Go 中转或导入受信任证书。
+- MJPEG 输出不会自动执行 YOLO；需要检测时应接入推理节点。
+
+### ROS 视频或 NPU/GPU 节点不可见
+
+- ROS 视频桥默认检测 `8095/api/ros/topics`。
+- 推理节点默认检测 `8090` 和 `8080` 的 `/api/inference` 或 `/api/status`。
+- 扫描只覆盖当前私有 IPv4 网段，最多 254 个地址。
+- 跨网段节点需要在 Go 服务中登记。
+
+### 版本或农棚动态不更新
+
+- 检查 `HUGO_API_BASE_URL` 是否可从手机访问。
+- 真机调试使用 `adb reverse tcp:1313 tcp:1313`。
+- 检查 Hugo 是否提供 `/api/farmhome/version/` 和 `/api/farmhome/news/`。
+- 部署域名后可以直接在 App 中修改，不必重新构建。
+
+## Release 签名
+
+当前仓库只附带 Debug 签名 APK。正式发布时需要自行创建并妥善备份 keystore：
+
+```sh
+keytool -genkeypair -v \
+  -keystore farmhome-release.jks \
+  -alias farmhome \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+不要把 `.jks`、`.keystore` 或密码提交到 Git。配置 release signing 后运行：
+
+```sh
+FARM_HOME_ONLINE=1 ./build-android.sh :webapp:assembleRelease
+```
+
+升级安装时必须继续使用同一签名；更换签名通常需要先卸载旧版本，并会清除应用私有数据。
+
+## 第三方与许可证
+
+- YOLOv5s INT8 模型来源、GPL-3.0 约束和使用说明见 [`YOLOV5S_LICENSE.md`](YOLOV5S_LICENSE.md)。
+- 其他第三方组件说明见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+- 对外分发包含该模型的 APK 前，应完成相应的 GPL 合规审查。
+
+本仓库是新初始化的独立 Android Git 仓库，不依赖同一工作区中的 Go 或 Hugo 源码。摄像头记录、登录会话、构建缓存和测试截图不会提交到 Git。
